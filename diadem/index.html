@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Diadem is a logic puzzle for iPhone and Android. Place one queen in every row, column and color region. 300 levels and a new puzzle every day." />
+    <title>Diadem: a logic puzzle with queens</title>
+    <script src="config.js" defer></script>
+    <!-- Link preview in chat apps and social networks. These addresses must be absolute. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://hungnguyen2809.github.io/diadem/" />
+    <meta property="og:title" content="Diadem: a logic puzzle with queens" />
+    <meta
+      property="og:description"
+      content="Place one queen in every row, column and color region. 300 levels and a new puzzle every day." />
+    <meta property="og:image" content="https://hungnguyen2809.github.io/diadem/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A Diadem board with six color regions and two queens placed" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2311121a'/%3E%3Cpath d='M5 8.700l3.500 3L12 6.500l3.500 5.200L19 8.700l-1.500 8.300h-11z' fill='%23e8b65a'/%3E%3C/svg%3E" />
+    <style>
+      :root {
+        --bg: #f7f6f2;
+        --text: #2e2f3a;
+        --heading: #1c1d26;
+        --muted: #5e5b6e;
+        --line: #cfcbbf;
+        --accent: #8a5a00;
+        --edge: #1c1d26;
+        --cell-line: rgb(28 29 38 / 0.12);
+        --cross: rgb(28 29 38 / 0.5);
+        --queen: #1c1d26;
+        --conflict: #a8321a;
+        --r0: #cfc8f2;
+        --r1: #a9ddcb;
+        --r2: #f2c3ae;
+        --r3: #efc0d3;
+        --r4: #f3dc9c;
+        --r5: #b8d1f0;
+        --r6: #cde2ae;
+        --r7: #e2d5c6;
+        --r8: #a6dce6;
+        --r9: #d3d6e0;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #11121a;
+          --text: #e4e1d8;
+          --heading: #f1eee6;
+          --muted: #a9a6b8;
+          --line: #3a3c4e;
+          --accent: #e8b65a;
+          --edge: #11121a;
+          --cell-line: rgb(17 18 26 / 0.35);
+          --cross: rgb(241 238 230 / 0.55);
+          --queen: #e8b65a;
+          --conflict: #ffb3a0;
+          --r0: #4a3f8c;
+          --r1: #1f6658;
+          --r2: #8a4630;
+          --r3: #7c3354;
+          --r4: #7a5d17;
+          --r5: #2b5487;
+          --r6: #46652a;
+          --r7: #5b5048;
+          --r8: #2a6f7f;
+          --r9: #454b5e;
+        }
+      }
+
+      /* Both languages are in the page. Without JavaScript, English shows. */
+      html[lang='en'] [data-l='vi'],
+      html[lang='vi'] [data-l='en'] {
+        display: none;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html {
+        scroll-padding-top: 16px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          17px/1.6 system-ui,
+          sans-serif;
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding-inline: 20px;
+      }
+      h1,
+      h2,
+      h3,
+      .brand {
+        color: var(--heading);
+        font-family: ui-rounded, system-ui, sans-serif;
+        text-wrap: balance;
+      }
+      h1 {
+        margin: 0 0 20px;
+        font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+        font-weight: 700;
+        line-height: 1.12;
+      }
+      h2 {
+        margin: 0 0 12px;
+        font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem);
+        line-height: 1.2;
+      }
+      h3 {
+        margin: 0 0 6px;
+        font-size: 1.15rem;
+        line-height: 1.3;
+      }
+      p {
+        margin: 0 0 16px;
+        max-width: 62ch;
+      }
+      a {
+        color: var(--accent);
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+
+      header .wrap {
+        display: flex;
+        align-items: center;
+        gap: 4px 20px;
+        padding-block: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-right: auto;
+        font-size: 1.25rem;
+        font-weight: 700;
+      }
+      .brand svg {
+        width: 26px;
+        fill: var(--accent);
+      }
+      header a,
+      button.text {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+      button.text {
+        border: 0;
+        padding: 0;
+        background: none;
+        color: var(--accent);
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+
+      .hero {
+        display: grid;
+        gap: 40px 64px;
+        align-items: center;
+        padding-block: 32px 80px;
+      }
+      .hero > * {
+        min-width: 0;
+      }
+      .status {
+        margin: 0;
+        color: var(--heading);
+        font-weight: 600;
+      }
+      .stores {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 14px;
+      }
+      .stores button {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 52px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        padding: 0 18px;
+        background: none;
+        color: var(--heading);
+        font: inherit;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .stores button:hover {
+        border-color: var(--accent);
+      }
+      .stores svg {
+        width: 24px;
+        height: 24px;
+      }
+      /* The space is kept while empty, so the page does not jump when the message appears. */
+      .soon {
+        min-height: 3.2em;
+        margin: 12px 0 0;
+        color: var(--accent);
+      }
+
+      .board {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        width: 100%;
+        max-width: 440px;
+        overflow: hidden;
+        border: 2px solid var(--line);
+        border-radius: 16px;
+      }
+      .cell {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        margin: 0;
+        border: 0 solid var(--cell-line);
+        border-width: 0 1px 1px 0;
+        border-radius: 0;
+        padding: 0;
+        color: var(--queen);
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .cell:nth-child(6n) {
+        border-right-width: 0;
+      }
+      .cell:nth-child(n + 31) {
+        border-bottom-width: 0;
+      }
+      .cell.edge-r {
+        border-right: 2px solid var(--edge);
+      }
+      .cell.edge-b {
+        border-bottom: 2px solid var(--edge);
+      }
+      .cell:focus-visible {
+        outline-offset: -4px;
+        outline-color: var(--heading);
+      }
+      .cell svg {
+        width: 56%;
+        pointer-events: none;
+      }
+      .cell .x {
+        width: 30%;
+        stroke: var(--cross);
+        stroke-width: 3;
+        stroke-linecap: round;
+      }
+      .cell.bad {
+        color: var(--conflict);
+        box-shadow: inset 0 0 0 3px var(--conflict);
+      }
+      .board-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        max-width: 440px;
+        min-height: 56px;
+      }
+      .board-foot p {
+        margin: 0;
+      }
+      .won {
+        color: var(--accent);
+        font-weight: 600;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .solved .cell .q {
+          animation: hop 0.5s ease-out both;
+          animation-delay: calc(var(--row) * 70ms);
+        }
+        @keyframes hop {
+          40% {
+            transform: translateY(-18%) scale(1.12);
+          }
+        }
+      }
+
+      section {
+        border-top: 1px solid var(--line);
+        padding-block: 64px;
+      }
+      .cols {
+        display: grid;
+        gap: 28px 48px;
+        margin: 28px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .cols p {
+        margin: 0;
+      }
+
+      .path {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 32px 20px;
+        margin: 32px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .path li {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 10px;
+        min-width: 0;
+        line-height: 1.35;
+      }
+      .path svg {
+        display: block;
+        border-radius: 8px;
+      }
+      .path strong {
+        display: block;
+        color: var(--heading);
+      }
+
+      .support {
+        display: grid;
+        gap: 32px 64px;
+      }
+      .support > * {
+        min-width: 0;
+      }
+      details {
+        border-bottom: 1px solid var(--line);
+      }
+      details:first-of-type {
+        border-top: 1px solid var(--line);
+      }
+      summary {
+        padding-block: 14px;
+        color: var(--heading);
+        font-weight: 600;
+        cursor: pointer;
+      }
+      details p {
+        padding-bottom: 4px;
+      }
+      .mail {
+        font-size: 1.15rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        padding-block: 24px 48px;
+      }
+      footer .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 24px;
+      }
+
+      @media (min-width: 640px) {
+        .path {
+          grid-template-columns: repeat(6, 1fr);
+        }
+      }
+      @media (min-width: 820px) {
+        .hero {
+          grid-template-columns: 1fr 440px;
+          padding-block: 56px 96px;
+        }
+        .three {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .two {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .support {
+          grid-template-columns: 1fr 1.6fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <span class="brand">
+          <svg viewBox="2 4 20 16" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.500 7L21 8l-2 11H5z" /></svg>
+          Diadem
+        </span>
+        <a href="#support"><span data-l="en">Support</span><span data-l="vi">Hỗ trợ</span></a>
+        <button class="text" id="lang" type="button" hidden>
+          <span data-l="en" lang="vi">Tiếng Việt</span><span data-l="vi" lang="en">English</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap hero">
+        <div>
+          <h1>
+            <span data-l="en">One queen in every row, column and color</span>
+            <span data-l="vi">Mỗi hàng, mỗi cột, mỗi màu một hậu</span>
+          </h1>
+          <p>
+            <span data-l="en">
+              Diadem is a logic puzzle for iPhone and Android. Every puzzle has exactly one solution, and you can always
+              reach it by reasoning. This board is level 1, so go ahead and solve it.
+            </span>
+            <span data-l="vi">
+              Diadem là trò chơi giải đố logic cho iPhone và Android. Mỗi đề có đúng một lời giải và luôn giải được bằng
+              suy luận. Lưới này chính là màn 1, bạn thử giải ngay nhé.
+            </span>
+          </p>
+          <!-- When the app is out, remove this line and the message, and turn the two buttons into store links. -->
+          <p class="status">
+            <span data-l="en">Coming soon to the App Store and Google Play</span>
+            <span data-l="vi">Sắp có trên App Store và Google Play</span>
+          </p>
+          <div class="stores">
+            <button type="button" data-store="App Store">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.040-2.040.027-3.910 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.090 1.013 1.454 2.208 3.090 3.792 3.039 1.520-.065 2.090-.987 3.935-.987 1.831 0 2.350.987 3.960.948 1.637-.026 2.676-1.480 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.220-4.857-.026-3.040 2.480-4.494 2.597-4.559-1.429-2.090-3.623-2.324-4.390-2.376-2-.156-3.675 1.090-4.610 1.090zM15.530 3.830c.843-1.012 1.400-2.427 1.245-3.830-1.207.052-2.662.805-3.532 1.818-.780.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
+              </svg>
+              App Store
+            </button>
+            <button type="button" data-store="Google Play">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#fbbc04"
+                  d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.490 1.490 0 0 1 0 2.594z" />
+                <path
+                  fill="#4285f4"
+                  d="M1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.600l11.155-11.087L1.337.924z" />
+                <path
+                  fill="#34a853"
+                  d="M13.544 10.989l3.258-3.238L3.450.195a1.466 1.466 0 0 0-.946-.179l11.040 10.973z" />
+                <path
+                  fill="#ea4335"
+                  d="M13.544 13.056l-11 10.933c.298.036.612-.016.906-.183l13.324-7.540-3.230-3.210z" />
+              </svg>
+              Google Play
+            </button>
+          </div>
+          <p class="soon" id="soon" role="status"></p>
+        </div>
+        <div>
+          <div class="board" id="board" role="group" aria-label="Diadem, level 1"></div>
+          <div class="board-foot">
+            <p id="state" role="status"></p>
+            <button class="text" id="clear" type="button" hidden>
+              <span data-l="en">Clear</span><span data-l="vi">Xóa hết</span>
+            </button>
+          </div>
+          <noscript><p>Turn on JavaScript to play this level here.</p></noscript>
+        </div>
+      </div>
+
+      <section>
+        <div class="wrap">
+          <h2><span data-l="en">How to play</span><span data-l="vi">Cách chơi</span></h2>
+          <ul class="cols three">
+            <li>
+              <h3>
+                <span data-l="en">One queen each</span>
+                <span data-l="vi">Mỗi nơi một hậu</span>
+              </h3>
+              <p>
+                <span data-l="en">
+                  Every row, column and color region holds exactly one queen. The smallest region is a good place to
+                  start.
+                </span>
+                <span data-l="vi">
+                  Mỗi hàng, mỗi cột và mỗi vùng màu có đúng một hậu. Nên bắt đầu từ vùng nhỏ nhất.
+                </span>
+              </p>
+            </li>
+            <li>
+              <h3>
+                <span data-l="en">Queens never touch</span>
+                <span data-l="vi">Hai hậu không chạm nhau</span>
+              </h3>
+              <p>
+                <span data-l="en">The 8 cells around a queen stay empty, including the diagonal ones.</span>
+                <span data-l="vi">8 ô quanh mỗi hậu phải để trống, kể cả các ô chéo.</span>
+              </p>
+            </li>
+            <li>
+              <h3>
+                <span data-l="en">Tap to mark</span>
+                <span data-l="vi">Chạm để đánh dấu</span>
+              </h3>
+              <p>
+                <span data-l="en">Tap once for an X where no queen can go. Tap again to place a queen.</span>
+                <span data-l="vi">Chạm một lần để đánh X ô không thể có hậu. Chạm lần nữa để đặt hậu.</span>
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <h2>
+            <span data-l="en">300 levels, from 6×6 to 10×10</span>
+            <span data-l="vi">300 màn, từ 6×6 đến 10×10</span>
+          </h2>
+          <p>
+            <span data-l="en">
+              Six chapters of 50 levels each. The grids grow and the regions twist as you go. Here is the first level of
+              every chapter.
+            </span>
+            <span data-l="vi">
+              Sáu chương, mỗi chương 50 màn. Càng đi xa, lưới càng lớn và các vùng càng uốn lượn. Dưới đây là màn đầu
+              tiên của từng chương.
+            </span>
+          </p>
+          <ol class="path" id="path">
+            <li>
+              <span>
+                <strong><span data-l="en">Courtyard</span><span data-l="vi">Sân Trong</span></strong> 6×6
+              </span>
+            </li>
+            <li>
+              <span>
+                <strong><span data-l="en">Gallery</span><span data-l="vi">Hành Lang</span></strong> 7×7
+              </span>
+            </li>
+            <li>
+              <span>
+                <strong><span data-l="en">Library</span><span data-l="vi">Thư Viện</span></strong> 8×8
+              </span>
+            </li>
+            <li>
+              <span>
+                <strong><span data-l="en">Watchtower</span><span data-l="vi">Tháp Canh</span></strong> 8×8
+              </span>
+            </li>
+            <li>
+              <span>
+                <strong><span data-l="en">Throne Room</span><span data-l="vi">Phòng Ngai</span></strong> 9×9
+              </span>
+            </li>
+            <li>
+              <span>
+                <strong><span data-l="en">Jade Hall</span><span data-l="vi">Điện Ngọc</span></strong> 10×10
+              </span>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <h2><span data-l="en">Also in the app</span><span data-l="vi">Trong app còn có</span></h2>
+          <ul class="cols two">
+            <li>
+              <h3>
+                <span data-l="en">A new puzzle every day</span>
+                <span data-l="vi">Mỗi ngày một đề mới</span>
+              </h3>
+              <p>
+                <span data-l="en">
+                  Keep your streak going and share your result. The shared grid never gives away the solution.
+                </span>
+                <span data-l="vi">
+                  Giữ chuỗi ngày chơi và chia sẻ kết quả. Lưới được chia sẻ không làm lộ lời giải.
+                </span>
+              </p>
+            </li>
+            <li>
+              <h3>
+                <span data-l="en">Hints that explain why</span>
+                <span data-l="vi">Gợi ý có giải thích</span>
+              </h3>
+              <p>
+                <span data-l="en">
+                  A hint shows the next step and the reasoning behind it, so you can spot it yourself next time. You get
+                  3 free hints a day.
+                </span>
+                <span data-l="vi">
+                  Gợi ý chỉ ra bước tiếp theo và lý do, để lần sau bạn tự nhận ra. Mỗi ngày có 3 gợi ý miễn phí.
+                </span>
+              </p>
+            </li>
+            <li>
+              <h3><span data-l="en">Plays offline</span><span data-l="vi">Chơi không cần mạng</span></h3>
+              <p>
+                <span data-l="en">
+                  All puzzles are on your phone and there is no account to create. Only ads and purchases need a
+                  connection.
+                </span>
+                <span data-l="vi">
+                  Mọi câu đố đều có sẵn trên máy và không cần tạo tài khoản. Chỉ quảng cáo và mua hàng mới cần mạng.
+                </span>
+              </p>
+            </li>
+            <li>
+              <h3>
+                <span data-l="en">Free, with ads kept off the board</span>
+                <span data-l="vi">Miễn phí, không chen quảng cáo khi đang giải</span>
+              </h3>
+              <p>
+                <span data-l="en">
+                  No ad interrupts you while you are solving. Remove Ads is a one-time purchase that turns off banners
+                  and full-screen ads.
+                </span>
+                <span data-l="vi">
+                  Không có quảng cáo nào tự hiện khi bạn đang giải. Gói “Xóa quảng cáo” mua một lần, tắt banner và quảng
+                  cáo toàn màn hình.
+                </span>
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="support">
+        <div class="wrap support">
+          <div>
+            <h2><span data-l="en">Support</span><span data-l="vi">Hỗ trợ</span></h2>
+            <p>
+              <span data-l="en">
+                If the answer is not here, write to us in English or Vietnamese. Tell us your phone model, the app
+                version (at the bottom of Settings) and what happened. A screenshot helps.
+              </span>
+              <span data-l="vi">
+                Nếu chưa thấy câu trả lời ở đây, hãy gửi email cho chúng tôi bằng tiếng Việt hoặc tiếng Anh. Bạn cho
+                biết loại máy, phiên bản app (ở cuối màn Cài đặt) và chuyện gì đã xảy ra. Có ảnh chụp màn hình thì càng
+                tốt.
+              </span>
+            </p>
+            <p class="mail">
+              <a data-fill="email" href="mailto:hungnguyen.dev99@gmail.com">hungnguyen.dev99@gmail.com</a>
+            </p>
+          </div>
+
+          <div>
+            <details>
+              <summary>
+                <span data-l="en">I bought Remove Ads but still see ads</span>
+                <span data-l="vi">Tôi đã mua “Xóa quảng cáo” mà vẫn thấy quảng cáo</span>
+              </summary>
+              <p>
+                <span data-l="en">
+                  Open Settings and tap “Restore purchases”, using the same store account you bought it with. Ads you
+                  choose to watch for a reward stay available after the purchase.
+                </span>
+                <span data-l="vi">
+                  Vào Cài đặt, bấm “Khôi phục giao dịch” và dùng đúng tài khoản cửa hàng đã mua. Quảng cáo bạn tự chọn
+                  xem để nhận thưởng vẫn còn sau khi mua.
+                </span>
+              </p>
+            </details>
+            <details>
+              <summary>
+                <span data-l="en">How do I get a refund?</span>
+                <span data-l="vi">Tôi muốn hoàn tiền thì làm thế nào?</span>
+              </summary>
+              <p>
+                <span data-l="en">
+                  Apple and Google handle refunds. Ask at
+                  <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a> for the App Store, or follow
+                  <a href="https://support.google.com/googleplay/answer/2479637">Google Play’s refund steps</a>.
+                </span>
+                <span data-l="vi">
+                  Apple và Google xử lý việc hoàn tiền. Với App Store, gửi yêu cầu tại
+                  <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>. Với Google Play, làm theo
+                  <a href="https://support.google.com/googleplay/answer/2479637?hl=vi">hướng dẫn hoàn tiền</a>.
+                </span>
+              </p>
+            </details>
+            <details>
+              <summary>
+                <span data-l="en">Can I move my progress to a new phone?</span>
+                <span data-l="vi">Tôi có chuyển tiến độ sang máy mới được không?</span>
+              </summary>
+              <p>
+                <span data-l="en">
+                  Progress is saved only on your phone, and there is no account to sync it. Restoring the new phone from
+                  a device backup may bring it across, but we cannot promise that. Uninstalling the app deletes it.
+                </span>
+                <span data-l="vi">
+                  Tiến độ chỉ lưu trên máy và không có tài khoản để đồng bộ. Nếu bạn khôi phục máy mới từ bản sao lưu
+                  của máy cũ, tiến độ có thể được chuyển theo, nhưng chúng tôi không bảo đảm. Gỡ app sẽ xóa tiến độ.
+                </span>
+              </p>
+            </details>
+            <details>
+              <summary>
+                <span data-l="en">I ran out of hints</span>
+                <span data-l="vi">Tôi hết lượt gợi ý</span>
+              </summary>
+              <p>
+                <span data-l="en">
+                  Free hints come back at midnight. Until then you can watch an ad for a hint, or trade crowns for one
+                  in the Shop.
+                </span>
+                <span data-l="vi">
+                  Gợi ý miễn phí có lại lúc nửa đêm. Trong lúc chờ, bạn có thể xem quảng cáo để nhận một gợi ý, hoặc đổi
+                  vương miện lấy gợi ý trong Cửa hàng.
+                </span>
+              </p>
+            </details>
+            <details>
+              <summary>
+                <span data-l="en">Some colors look the same to me</span>
+                <span data-l="vi">Tôi khó phân biệt một số màu</span>
+              </summary>
+              <p>
+                <span data-l="en">Turn on “Color-blind palette” in Settings.</span>
+                <span data-l="vi">Bật “Bảng màu cho người mù màu” trong Cài đặt.</span>
+              </p>
+            </details>
+            <details>
+              <summary>
+                <span data-l="en">How do I change or stop the daily reminder?</span>
+                <span data-l="vi">Làm sao để đổi giờ hoặc tắt thông báo nhắc chơi?</span>
+              </summary>
+              <p>
+                <span data-l="en">
+                  In Settings, use “Daily puzzle reminder” to turn it on or off and “Reminder time” to pick the hour.
+                </span>
+                <span data-l="vi">
+                  Trong Cài đặt, dùng “Nhắc chơi đề của ngày” để bật hoặc tắt, và “Giờ nhắc” để chọn giờ.
+                </span>
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span class="muted">© 2026 <span data-fill="publisher">Nguyen Van Hung</span></span>
+        <a data-l="en" href="privacy.html?lang=en">Privacy Policy</a>
+        <a data-l="en" href="terms.html?lang=en">Terms of Use</a>
+        <a data-l="vi" href="privacy.html?lang=vi">Chính sách quyền riêng tư</a>
+        <a data-l="vi" href="terms.html?lang=vi">Điều khoản sử dụng</a>
+      </div>
+    </footer>
+
+    <script>
+      // First level of each chapter, copied from assets/puzzles/chapters: one region digit per cell, row by row.
+      const LEVELS = [
+        '551112051112051112111112333144444444',
+        '3331002433112244112224445222464552246555226655555',
+        '0077777700070744060007440605077466550544633555546322155133221111',
+        '5444411155444111000411710444227100402271004027773000222630006666',
+        '777711115777111115777115555677155005666455005266488000224488000222448080333448888',
+        '8882255555888244555511124454401112444440712244666071114460607719446000799966600079399000007333999900',
+      ];
+      const TEXT = {
+        en: {
+          title: 'Diadem: a logic puzzle with queens',
+          left: (n) => (n === 1 ? '1 queen to go' : n + ' queens to go'),
+          conflict: 'Two queens break a rule',
+          solved: 'Solved! 299 levels to go.',
+          soon: (store) =>
+            `Diadem is not on ${store === 'App Store' ? 'the App Store' : store} yet. It is coming soon.`,
+          cell: (row, col, region, mark) => `Row ${row}, column ${col}, region ${region}, ${mark}`,
+          marks: ['empty', 'X', 'queen'],
+        },
+        vi: {
+          title: 'Diadem: trò chơi giải đố logic với quân hậu',
+          left: (n) => 'Còn ' + n + ' hậu nữa',
+          conflict: 'Có hậu đặt sai luật',
+          solved: 'Giải xong! Còn 299 màn nữa.',
+          soon: (store) => `Diadem chưa có trên ${store}. App sẽ sớm ra mắt.`,
+          cell: (row, col, region, mark) => `Hàng ${row}, cột ${col}, vùng ${region}, ${mark}`,
+          marks: ['trống', 'dấu X', 'hậu'],
+        },
+      };
+      const CROWN =
+        '<svg class="q" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
+      const CROSS = '<svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>';
+      const EMPTY = 0;
+      const X = 1;
+      const QUEEN = 2;
+
+      const SIZE = 6;
+      const regions = LEVELS[0];
+      const rowOf = (i) => Math.floor(i / SIZE);
+      const colOf = (i) => i % SIZE;
+      const clash = (a, b) =>
+        a !== b &&
+        (rowOf(a) === rowOf(b) ||
+          colOf(a) === colOf(b) ||
+          regions[a] === regions[b] ||
+          (Math.abs(rowOf(a) - rowOf(b)) <= 1 && Math.abs(colOf(a) - colOf(b)) <= 1));
+
+      const root = document.documentElement;
+      const board = document.getElementById('board');
+      const state = document.getElementById('state');
+      const clear = document.getElementById('clear');
+      let marks = new Array(SIZE * SIZE).fill(EMPTY);
+      // Cells a queen marked with X, as opposed to X the player placed.
+      const autoCrossed = new Set();
+
+      const cells = marks.map((_, i) => {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'cell';
+        cell.style.background = `var(--r${regions[i]})`;
+        cell.style.setProperty('--row', rowOf(i));
+        cell.classList.toggle('edge-r', colOf(i) < SIZE - 1 && regions[i] !== regions[i + 1]);
+        cell.classList.toggle('edge-b', rowOf(i) < SIZE - 1 && regions[i] !== regions[i + SIZE]);
+        cell.tabIndex = i === 0 ? 0 : -1;
+        cell.addEventListener('click', () => tap(i));
+        cell.addEventListener('keydown', (event) => moveFocus(event, i));
+        return cell;
+      });
+      board.append(...cells);
+
+      function tap(i) {
+        const hadQueen = marks[i] === QUEEN;
+        marks[i] = marks[i] === EMPTY ? X : marks[i] === X ? QUEEN : EMPTY;
+        autoCrossed.delete(i);
+        // Same as the app: a queen marks every cell it rules out, and takes those X with it when it is removed,
+        // unless another queen still rules the cell out. X the player placed stay.
+        if (marks[i] === QUEEN) {
+          marks.forEach((mark, j) => {
+            if (mark !== EMPTY || !clash(i, j)) return;
+            marks[j] = X;
+            autoCrossed.add(j);
+          });
+        } else if (hadQueen) {
+          for (const j of autoCrossed) {
+            if (marks.some((mark, k) => mark === QUEEN && clash(j, k))) continue;
+            marks[j] = EMPTY;
+            autoCrossed.delete(j);
+          }
+        }
+        render();
+      }
+
+      function moveFocus(event, i) {
+        const row = rowOf(i);
+        const col = colOf(i);
+        const target = {
+          ArrowUp: row > 0 && i - SIZE,
+          ArrowDown: row < SIZE - 1 && i + SIZE,
+          ArrowLeft: col > 0 && i - 1,
+          ArrowRight: col < SIZE - 1 && i + 1,
+        }[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        if (target === false) return;
+        cells[i].tabIndex = -1;
+        cells[target].tabIndex = 0;
+        cells[target].focus();
+      }
+
+      function render() {
+        const text = TEXT[root.lang];
+        const queens = marks.flatMap((mark, i) => (mark === QUEEN ? [i] : []));
+        const bad = queens.filter((a) => queens.some((b) => clash(a, b)));
+        const solved = queens.length === SIZE && bad.length === 0;
+        cells.forEach((cell, i) => {
+          cell.innerHTML = ['', CROSS, CROWN][marks[i]];
+          cell.classList.toggle('bad', bad.includes(i));
+          cell.setAttribute(
+            'aria-label',
+            text.cell(rowOf(i) + 1, colOf(i) + 1, Number(regions[i]) + 1, text.marks[marks[i]]),
+          );
+        });
+        board.classList.toggle('solved', solved);
+        state.classList.toggle('won', solved);
+        state.textContent = solved ? text.solved : bad.length ? text.conflict : text.left(SIZE - queens.length);
+        clear.hidden = marks.every((mark) => mark === EMPTY);
+      }
+
+      clear.addEventListener('click', () => {
+        marks = marks.map(() => EMPTY);
+        autoCrossed.clear();
+        render();
+        cells.find((cell) => cell.tabIndex === 0).focus();
+      });
+
+      // Chapter previews share one cell size, so a bigger grid is drawn bigger.
+      [...document.querySelectorAll('#path li')].forEach((item, chapter) => {
+        const level = LEVELS[chapter];
+        const n = Math.sqrt(level.length);
+        const squares = [...level]
+          .map(
+            (region, i) =>
+              `<rect x="${i % n}" y="${Math.floor(i / n)}" width="1.02" height="1.02" style="fill:var(--r${region})"/>`,
+          )
+          .join('');
+        item.insertAdjacentHTML(
+          'afterbegin',
+          `<svg viewBox="0 0 ${n} ${n}" style="width:${n * 10}%" aria-hidden="true">${squares}</svg>`,
+        );
+      });
+
+      const soon = document.getElementById('soon');
+      let askedStore = null;
+      function showSoon() {
+        soon.textContent = askedStore ? TEXT[root.lang].soon(askedStore) : '';
+      }
+      for (const button of document.querySelectorAll('[data-store]')) {
+        button.addEventListener('click', () => {
+          askedStore = button.dataset.store;
+          showSoon();
+        });
+      }
+
+      function setLanguage(lang) {
+        root.lang = lang;
+        document.title = TEXT[lang].title;
+        render();
+        showSoon();
+      }
+
+      const langButton = document.getElementById('lang');
+      langButton.hidden = false;
+      langButton.addEventListener('click', () => {
+        const lang = root.lang === 'en' ? 'vi' : 'en';
+        setLanguage(lang);
+        // Keep the choice in the address, so a shared link opens in the same language.
+        const url = new URL(location.href);
+        url.searchParams.set('lang', lang);
+        history.replaceState(null, '', url);
+      });
+
+      const asked = new URLSearchParams(location.search).get('lang') || navigator.language || 'en';
+      setLanguage(asked.toLowerCase().startsWith('vi') ? 'vi' : 'en');
+    </script>
+  </body>
+</html>
