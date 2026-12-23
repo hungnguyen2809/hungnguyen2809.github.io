@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#1a1448" />
     <meta
       name="description"
       content="Diadem is a logic puzzle for iPhone and Android. Place one queen in every row, column and color region. 300 levels and a new puzzle every day." />
@@ -25,18 +26,33 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2311121a'/%3E%3Cpath d='M5 8.700l3.500 3L12 6.500l3.500 5.200L19 8.700l-1.500 8.300h-11z' fill='%23e8b65a'/%3E%3C/svg%3E" />
     <style>
+      /* One look for the whole page in both system themes: a castle at night, with daylight pages between. */
+      @font-face {
+        font-family: 'Plus Jakarta Sans';
+        font-weight: 100 600;
+        font-display: swap;
+        src: url('fonts/PlusJakartaSans_500Medium.ttf');
+      }
+      @font-face {
+        font-family: 'Plus Jakarta Sans';
+        font-weight: 700 900;
+        font-display: swap;
+        src: url('fonts/PlusJakartaSans_800ExtraBold.ttf');
+      }
       :root {
-        --bg: #f7f6f2;
-        --text: #2e2f3a;
-        --heading: #1c1d26;
+        color-scheme: light;
+        --night: #211a55;
+        --deep: #140f38;
+        --mist: #43389a;
+        --day: #f7f6f2;
+        --ink: #1c1d26;
+        --text: #3a3b48;
         --muted: #5e5b6e;
-        --line: #cfcbbf;
-        --accent: #8a5a00;
-        --edge: #1c1d26;
-        --cell-line: rgb(28 29 38 / 0.12);
-        --cross: rgb(28 29 38 / 0.5);
-        --queen: #1c1d26;
-        --conflict: #a8321a;
+        --line: #d9d5c9;
+        --gold: #f0bd5b;
+        --link: #5a3fc0;
+        --bad: #c5301a;
+        /* Region colors of the app's light theme. */
         --r0: #cfc8f2;
         --r1: #a9ddcb;
         --r2: #f2c3ae;
@@ -48,31 +64,6 @@
         --r8: #a6dce6;
         --r9: #d3d6e0;
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #11121a;
-          --text: #e4e1d8;
-          --heading: #f1eee6;
-          --muted: #a9a6b8;
-          --line: #3a3c4e;
-          --accent: #e8b65a;
-          --edge: #11121a;
-          --cell-line: rgb(17 18 26 / 0.35);
-          --cross: rgb(241 238 230 / 0.55);
-          --queen: #e8b65a;
-          --conflict: #ffb3a0;
-          --r0: #4a3f8c;
-          --r1: #1f6658;
-          --r2: #8a4630;
-          --r3: #7c3354;
-          --r4: #7a5d17;
-          --r5: #2b5487;
-          --r6: #46652a;
-          --r7: #5b5048;
-          --r8: #2a6f7f;
-          --r9: #454b5e;
-        }
-      }
 
       /* Both languages are in the page. Without JavaScript, English shows. */
       html[lang='en'] [data-l='vi'],
@@ -82,112 +73,147 @@
 
       * {
         box-sizing: border-box;
+        min-width: 0;
       }
       [hidden] {
         display: none !important;
       }
       html {
-        scroll-padding-top: 16px;
+        scroll-padding-top: 24px;
       }
       body {
         margin: 0;
-        background: var(--bg);
+        overflow-x: clip;
+        background: var(--day);
         color: var(--text);
         font:
-          17px/1.6 system-ui,
+          500 17px/1.6 'Plus Jakarta Sans',
+          system-ui,
           sans-serif;
       }
       .wrap {
-        max-width: 1080px;
+        max-width: 1160px;
         margin: 0 auto;
-        padding-inline: 20px;
+        padding-inline: 24px;
       }
       h1,
       h2,
-      h3,
-      .brand {
-        color: var(--heading);
-        font-family: ui-rounded, system-ui, sans-serif;
+      h3 {
+        margin: 0;
+        color: var(--ink);
+        font-weight: 800;
+        letter-spacing: -0.02em;
         text-wrap: balance;
       }
       h1 {
-        margin: 0 0 20px;
-        font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
-        font-weight: 700;
-        line-height: 1.12;
+        font-size: clamp(2.3rem, 1.4rem + 3.6vw, 3.6rem);
+        line-height: 1.1;
       }
       h2 {
-        margin: 0 0 12px;
-        font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem);
-        line-height: 1.2;
+        font-size: clamp(1.85rem, 1.4rem + 1.9vw, 2.7rem);
+        line-height: 1.15;
       }
       h3 {
-        margin: 0 0 6px;
-        font-size: 1.15rem;
+        font-size: 1.25rem;
         line-height: 1.3;
+        letter-spacing: -0.01em;
       }
       p {
-        margin: 0 0 16px;
-        max-width: 62ch;
+        margin: 0;
+        max-width: 60ch;
       }
       a {
-        color: var(--accent);
+        color: var(--link);
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
       }
       :focus-visible {
-        outline: 3px solid var(--accent);
-        outline-offset: 2px;
+        outline: 3px solid var(--link);
+        outline-offset: 3px;
       }
-      .muted {
-        color: var(--muted);
+      .night :focus-visible {
+        outline-color: var(--gold);
+      }
+      .night {
+        background: var(--night);
+        color: #dcd8f5;
+      }
+      .night h1,
+      .night h2 {
+        color: #fff;
+      }
+      .lead {
+        margin-top: 22px;
+        font-size: 1.12rem;
+      }
+      section {
+        padding-block: clamp(64px, 8vw, 112px);
       }
 
-      header .wrap {
+      /* ---- Header and hero ---- */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(#1a1448, #2c2270 62%, #5a3f96);
+      }
+      .scene {
+        position: absolute;
+        inset: auto 0 0;
+        width: 100%;
+        height: 340px;
+      }
+      .sky {
+        position: absolute;
+        inset: 0 0 auto;
+        width: 100%;
+        height: 520px;
+      }
+      .hero .wrap {
+        position: relative;
+      }
+      .bar {
         display: flex;
         align-items: center;
-        gap: 4px 20px;
-        padding-block: 16px;
+        gap: 4px 24px;
+        padding-block: 18px;
       }
       .brand {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 9px;
         margin-right: auto;
-        font-size: 1.25rem;
-        font-weight: 700;
+        color: #fff;
+        font-size: 1.3rem;
+        font-weight: 800;
       }
       .brand svg {
-        width: 26px;
-        fill: var(--accent);
+        width: 28px;
+        fill: var(--gold);
       }
-      header a,
-      button.text {
+      .bar a,
+      .text {
         display: inline-flex;
         align-items: center;
         min-height: 44px;
-      }
-      button.text {
         border: 0;
         padding: 0;
         background: none;
-        color: var(--accent);
-        font: inherit;
+        color: inherit;
         text-decoration: underline;
-        cursor: pointer;
+        text-underline-offset: 4px;
       }
-
-      .hero {
+      .intro {
         display: grid;
-        gap: 40px 64px;
+        gap: 48px 72px;
         align-items: center;
-        padding-block: 32px 80px;
-      }
-      .hero > * {
-        min-width: 0;
+        padding-block: 28px 230px;
       }
       .status {
-        margin: 0;
-        color: var(--heading);
-        font-weight: 600;
+        margin-top: 32px;
+        color: #fff;
+        font-weight: 700;
       }
       .stores {
         display: flex;
@@ -199,19 +225,17 @@
         display: inline-flex;
         align-items: center;
         gap: 10px;
-        min-height: 52px;
-        border: 1.5px solid var(--line);
-        border-radius: 12px;
-        padding: 0 18px;
-        background: none;
-        color: var(--heading);
-        font: inherit;
-        font-weight: 600;
+        min-height: 56px;
+        border: 0;
+        border-radius: 16px;
+        padding: 0 22px;
+        background: #fff;
+        color: var(--ink);
+        font-weight: 700;
         white-space: nowrap;
-        cursor: pointer;
       }
       .stores button:hover {
-        border-color: var(--accent);
+        background: #ffeec9;
       }
       .stores svg {
         width: 24px;
@@ -220,426 +244,796 @@
       /* The space is kept while empty, so the page does not jump when the message appears. */
       .soon {
         min-height: 3.2em;
-        margin: 12px 0 0;
-        color: var(--accent);
+        margin-top: 12px;
+        color: var(--gold);
       }
 
+      /* ---- Boards ---- */
+      .play {
+        justify-self: center;
+        width: 100%;
+        max-width: 460px;
+        border-radius: 32px;
+        padding: 20px;
+        background: var(--day);
+        color: var(--ink);
+        box-shadow: 0 28px 60px rgb(10 6 40 / 0.5);
+      }
+      .play-head,
+      .board-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-inline: 6px;
+      }
+      .play-head {
+        padding-bottom: 14px;
+        font-weight: 700;
+      }
+      .play-head span:last-child {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .board-foot {
+        min-height: 52px;
+        padding-top: 8px;
+      }
       .board {
         display: grid;
-        grid-template-columns: repeat(6, 1fr);
-        width: 100%;
-        max-width: 440px;
+        grid-template-columns: repeat(var(--n), 1fr);
         overflow: hidden;
-        border: 2px solid var(--line);
-        border-radius: 16px;
+        border: 2.5px solid var(--ink);
+        border-radius: 18px;
       }
       .cell {
         display: grid;
         place-items: center;
         aspect-ratio: 1;
         margin: 0;
-        border: 0 solid var(--cell-line);
+        border: 0 solid rgb(28 29 38 / 0.13);
         border-width: 0 1px 1px 0;
         border-radius: 0;
         padding: 0;
-        color: var(--queen);
-        cursor: pointer;
+        color: var(--ink);
         touch-action: manipulation;
       }
-      .cell:nth-child(6n) {
+      .cell.last-c {
         border-right-width: 0;
       }
-      .cell:nth-child(n + 31) {
+      .cell.last-r {
         border-bottom-width: 0;
       }
       .cell.edge-r {
-        border-right: 2px solid var(--edge);
+        border-right: 2.5px solid var(--ink);
       }
       .cell.edge-b {
-        border-bottom: 2px solid var(--edge);
+        border-bottom: 2.5px solid var(--ink);
+      }
+      button.cell:hover {
+        filter: brightness(1.06);
       }
       .cell:focus-visible {
-        outline-offset: -4px;
-        outline-color: var(--heading);
+        outline-offset: -5px;
+        outline-color: var(--ink);
       }
-      .cell svg {
-        width: 56%;
+      .q {
+        width: 62%;
+        fill: currentColor;
         pointer-events: none;
       }
-      .cell .x {
+      .x {
         width: 30%;
-        stroke: var(--cross);
-        stroke-width: 3;
+        fill: none;
+        stroke: rgb(28 29 38 / 0.5);
+        stroke-width: 3.5;
         stroke-linecap: round;
+        pointer-events: none;
       }
       .cell.bad {
-        color: var(--conflict);
-        box-shadow: inset 0 0 0 3px var(--conflict);
-      }
-      .board-foot {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        max-width: 440px;
-        min-height: 56px;
-      }
-      .board-foot p {
-        margin: 0;
+        color: var(--bad);
+        box-shadow: inset 0 0 0 3px var(--bad);
       }
       .won {
-        color: var(--accent);
-        font-weight: 600;
+        color: #1d6b50;
+        font-weight: 700;
       }
       @media (prefers-reduced-motion: no-preference) {
-        .solved .cell .q {
+        .solved .q {
           animation: hop 0.5s ease-out both;
           animation-delay: calc(var(--row) * 70ms);
+        }
+        .fresh .q,
+        .fresh .x {
+          animation: pop 0.35s ease-out both;
         }
         @keyframes hop {
           40% {
             transform: translateY(-18%) scale(1.12);
           }
         }
+        @keyframes pop {
+          from {
+            transform: scale(0.3);
+            opacity: 0;
+          }
+        }
       }
 
-      section {
-        border-top: 1px solid var(--line);
-        padding-block: 64px;
-      }
-      .cols {
+      /* ---- How to play ---- */
+      .rules {
         display: grid;
-        gap: 28px 48px;
-        margin: 28px 0 0;
+        gap: 48px 64px;
+        margin: 48px 0 0;
         padding: 0;
         list-style: none;
       }
-      .cols p {
+      .rules p {
+        margin-top: 6px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        max-width: 420px;
+        margin-bottom: 20px;
+      }
+      .pair figure {
         margin: 0;
       }
+      .pair figcaption {
+        margin-top: 8px;
+        color: #1d6b50;
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+      .pair figure:last-child figcaption {
+        color: var(--bad);
+      }
+      .pair .board {
+        border-width: 2px;
+        border-radius: 14px;
+      }
+      .pair .cell {
+        background: #fff;
+      }
+      .pair .on {
+        background: var(--tint);
+      }
 
+      .taps {
+        margin-top: 72px;
+        border-radius: 32px;
+        padding: clamp(24px, 4vw, 48px);
+        background: var(--r4);
+        color: #3d3216;
+      }
+      .taps ol {
+        display: grid;
+        gap: 24px 40px;
+        margin: 28px 0;
+        padding: 0;
+        list-style: none;
+      }
+      .taps li {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      .taps .cell {
+        flex: none;
+        width: 76px;
+        border: 2.5px solid var(--ink);
+        border-radius: 16px;
+        background: var(--day);
+      }
+      .taps strong {
+        display: block;
+        color: var(--ink);
+        font-weight: 800;
+      }
+
+      .walk {
+        display: grid;
+        gap: 32px 72px;
+        align-items: center;
+        margin-top: 96px;
+      }
+      .walk .board {
+        width: 100%;
+        max-width: 480px;
+      }
+      .walk .cell.look {
+        box-shadow: inset 0 0 0 4px var(--link);
+      }
+      .say {
+        min-height: 13.5em;
+        margin-top: 24px;
+      }
+      .say h3 {
+        margin-bottom: 8px;
+        font-size: 1.4rem;
+      }
+      .steps {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 20px;
+      }
+      .steps i {
+        flex: 1;
+        max-width: 44px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--line);
+      }
+      .steps i.done {
+        background: var(--link);
+      }
+      .nav {
+        display: flex;
+        gap: 12px;
+      }
+      .nav button {
+        min-height: 52px;
+        border: 2px solid var(--link);
+        border-radius: 16px;
+        padding: 0 26px;
+        background: none;
+        color: var(--link);
+        font-weight: 700;
+      }
+      .nav #next {
+        background: var(--link);
+        color: #fff;
+      }
+      .nav button:disabled {
+        border-color: var(--line);
+        color: #8c8996;
+        cursor: default;
+      }
+
+      /* ---- Chapters ---- */
+      .castle {
+        padding-bottom: 0;
+      }
       .path {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 32px 20px;
-        margin: 32px 0 0;
+        gap: 40px 14px;
+        align-items: end;
+        margin: 56px 0 0;
         padding: 0;
         list-style: none;
       }
       .path li {
         display: flex;
         flex-direction: column;
-        justify-content: flex-end;
-        gap: 10px;
-        min-width: 0;
+        text-align: center;
         line-height: 1.35;
       }
       .path svg {
         display: block;
-        border-radius: 8px;
+        width: 100%;
+      }
+      .path li > span {
+        order: -1;
+        padding-bottom: 14px;
       }
       .path strong {
         display: block;
-        color: var(--heading);
+        color: #fff;
+        font-weight: 800;
+      }
+      .ground {
+        height: 36px;
+        background: var(--deep);
       }
 
+      /* ---- Features ---- */
+      .features {
+        display: grid;
+        gap: 24px;
+        margin-top: 40px;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        border-radius: 32px;
+        padding: clamp(24px, 3.4vw, 40px);
+        background: var(--tint);
+        color: #2f3040;
+      }
+      .pic {
+        display: grid;
+        align-items: center;
+        min-height: 190px;
+        margin-bottom: 14px;
+      }
+      .week {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        text-align: center;
+        font-size: 0.95rem;
+      }
+      .week b {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        margin-top: 6px;
+        border-radius: 50%;
+        background: var(--ink);
+        color: var(--gold);
+      }
+      .week li:last-child b {
+        background: none;
+        box-shadow: inset 0 0 0 2.5px var(--ink);
+        color: var(--ink);
+      }
+      .tip {
+        display: grid;
+        grid-template-columns: 130px 1fr;
+        gap: 18px;
+        align-items: center;
+        border-radius: 22px;
+        padding: 16px;
+        background: var(--day);
+        line-height: 1.45;
+      }
+      .tip .board {
+        border-width: 2px;
+        border-radius: 12px;
+      }
+      .tip strong {
+        display: block;
+        color: var(--ink);
+        font-weight: 800;
+      }
+
+      /* ---- Support and footer ---- */
+      .help {
+        background: #fff;
+      }
       .support {
         display: grid;
-        gap: 32px 64px;
+        gap: 40px 72px;
       }
-      .support > * {
-        min-width: 0;
+      .support p + p,
+      .support h2 + p {
+        margin-top: 16px;
       }
       details {
         border-bottom: 1px solid var(--line);
       }
-      details:first-of-type {
-        border-top: 1px solid var(--line);
-      }
       summary {
-        padding-block: 14px;
-        color: var(--heading);
-        font-weight: 600;
+        padding-block: 18px;
+        color: var(--ink);
+        font-weight: 700;
         cursor: pointer;
       }
       details p {
-        padding-bottom: 4px;
+        padding-bottom: 20px;
       }
       .mail {
         font-size: 1.15rem;
-        font-weight: 600;
+        font-weight: 700;
         overflow-wrap: anywhere;
       }
-
       footer {
-        border-top: 1px solid var(--line);
-        padding-block: 24px 48px;
+        padding-block: 36px 52px;
       }
       footer .wrap {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px 24px;
+        align-items: center;
+        gap: 8px 28px;
+      }
+      footer a {
+        color: #fff;
       }
 
+      @media (max-width: 480px) {
+        .stores {
+          gap: 10px;
+        }
+        .stores button {
+          padding: 0 15px;
+        }
+        .bar {
+          gap: 4px 16px;
+          font-size: 0.95rem;
+        }
+        .play {
+          border-radius: 26px;
+          padding: 14px;
+        }
+        .tip {
+          grid-template-columns: 96px 1fr;
+        }
+      }
       @media (min-width: 640px) {
         .path {
           grid-template-columns: repeat(6, 1fr);
         }
-      }
-      @media (min-width: 820px) {
-        .hero {
-          grid-template-columns: 1fr 440px;
-          padding-block: 56px 96px;
-        }
-        .three {
+        .taps ol {
           grid-template-columns: repeat(3, 1fr);
         }
-        .two {
-          grid-template-columns: repeat(2, 1fr);
+        .rules,
+        .features {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (min-width: 820px) {
+        .intro {
+          grid-template-columns: 1fr minmax(0, 460px);
+          padding-block: 48px 270px;
+        }
+        .walk {
+          grid-template-columns: minmax(0, 480px) 1fr;
         }
         .support {
-          grid-template-columns: 1fr 1.6fr;
+          grid-template-columns: 1fr 1.5fr;
         }
       }
     </style>
   </head>
   <body>
-    <header>
-      <div class="wrap">
-        <span class="brand">
-          <svg viewBox="2 4 20 16" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.500 7L21 8l-2 11H5z" /></svg>
-          Diadem
-        </span>
-        <a href="#support"><span data-l="en">Support</span><span data-l="vi">Hỗ trợ</span></a>
-        <button class="text" id="lang" type="button" hidden>
-          <span data-l="en" lang="vi">Tiếng Việt</span><span data-l="vi" lang="en">English</span>
-        </button>
-      </div>
-    </header>
-
     <main>
-      <div class="wrap hero">
-        <div>
-          <h1>
-            <span data-l="en">One queen in every row, column and color</span>
-            <span data-l="vi">Mỗi hàng, mỗi cột, mỗi màu một hậu</span>
-          </h1>
-          <p>
-            <span data-l="en">
-              Diadem is a logic puzzle for iPhone and Android. Every puzzle has exactly one solution, and you can always
-              reach it by reasoning. This board is level 1, so go ahead and solve it.
-            </span>
-            <span data-l="vi">
-              Diadem là trò chơi giải đố logic cho iPhone và Android. Mỗi đề có đúng một lời giải và luôn giải được bằng
-              suy luận. Lưới này chính là màn 1, bạn thử giải ngay nhé.
-            </span>
-          </p>
-          <!-- When the app is out, remove this line and the message, and turn the two buttons into store links. -->
-          <p class="status">
-            <span data-l="en">Coming soon to the App Store and Google Play</span>
-            <span data-l="vi">Sắp có trên App Store và Google Play</span>
-          </p>
-          <div class="stores">
-            <button type="button" data-store="App Store">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="currentColor"
-                  d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.040-2.040.027-3.910 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.090 1.013 1.454 2.208 3.090 3.792 3.039 1.520-.065 2.090-.987 3.935-.987 1.831 0 2.350.987 3.960.948 1.637-.026 2.676-1.480 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.220-4.857-.026-3.040 2.480-4.494 2.597-4.559-1.429-2.090-3.623-2.324-4.390-2.376-2-.156-3.675 1.090-4.610 1.090zM15.530 3.830c.843-1.012 1.400-2.427 1.245-3.830-1.207.052-2.662.805-3.532 1.818-.780.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
-              </svg>
-              App Store
-            </button>
-            <button type="button" data-store="Google Play">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  fill="#fbbc04"
-                  d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.490 1.490 0 0 1 0 2.594z" />
-                <path
-                  fill="#4285f4"
-                  d="M1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.600l11.155-11.087L1.337.924z" />
-                <path
-                  fill="#34a853"
-                  d="M13.544 10.989l3.258-3.238L3.450.195a1.466 1.466 0 0 0-.946-.179l11.040 10.973z" />
-                <path
-                  fill="#ea4335"
-                  d="M13.544 13.056l-11 10.933c.298.036.612-.016.906-.183l13.324-7.540-3.230-3.210z" />
-              </svg>
-              Google Play
-            </button>
+      <div class="hero night">
+        <svg class="sky" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+          <g fill="#fff">
+            <circle cx="214" cy="92" r="1.3" />
+            <circle cx="342" cy="44" r="2" />
+            <circle cx="598" cy="70" r="1.8" />
+            <circle cx="846" cy="50" r="1.4" />
+            <circle cx="1010" cy="86" r="1.7" />
+            <circle cx="1392" cy="72" r="2" />
+          </g>
+        </svg>
+        <svg class="scene" viewBox="0 0 1440 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <path fill="#6b4fa8" d="M0 250Q180 180 380 232T800 214T1180 226T1440 190V340H0z" />
+          <path
+            fill="#3d2f86"
+            d="M0 340V262H70V170L104 104L138 170V240H260V196H274V208H288V196H302V208H316V196H330V150L372 66L414 150V236H560V204H574V216H588V204H602V216H616V204H630V216H644V204H658V240H800V160L840 80L880 160V240H1010V200H1024V212H1038V200H1052V212H1066V200H1080V130L1126 40L1172 130V240H1290V180L1322 116L1354 180V256H1440V340z" />
+          <path
+            fill="#140f38"
+            d="M0 340V292H30V280H46V292H62V280H78V292H94V280H110V292H190V222L226 150L262 222V296H420V284H436V296H452V284H468V296H484V284H500V296H640V250L672 186L704 250V300H900V288H916V300H932V288H948V300H964V288H980V300H1040V232L1078 156L1116 232V296H1250V284H1266V296H1282V284H1298V296H1314V284H1330V296H1440V340z" />
+          <path fill="none" stroke="#f0bd5b" stroke-width="3" d="M226 150v-26M672 186v-24M1078 156v-28" />
+          <path fill="#f0bd5b" d="M226 124l24 8-24 8zM672 162l22 7-22 8zM1078 128l24 8-24 8z" />
+          <g>
+            <path fill="#cfc8f2" d="M216 262v-20a10 10 0 0 1 20 0v20z" />
+            <path fill="#a9ddcb" d="M663 286v-16a9 9 0 0 1 18 0v16z" />
+            <path fill="#f3dc9c" d="M1068 272v-20a10 10 0 0 1 20 0v20z" />
+            <path fill="#efc0d3" d="M364 190v-20a8 8 0 0 1 16 0v20z" />
+            <path fill="#b8d1f0" d="M97 206v-18a7 7 0 0 1 14 0v18z" />
+            <path fill="#f2c3ae" d="M832 202v-20a8 8 0 0 1 16 0v20z" />
+            <path fill="#a6dce6" d="M1117 176v-22a9 9 0 0 1 18 0v22z" />
+            <path fill="#cde2ae" d="M1315 216v-18a7 7 0 0 1 14 0v18z" />
+            <path
+              fill="#f3dc9c"
+              d="M330 320v-8a7 7 0 0 1 14 0v8zM540 322v-8a7 7 0 0 1 14 0v8zM820 324v-8a7 7 0 0 1 14 0v8zM1190 320v-8a7 7 0 0 1 14 0v8z" />
+          </g>
+        </svg>
+
+        <header class="wrap bar">
+          <span class="brand">
+            <svg viewBox="2 4 20 16" aria-hidden="true">
+              <path d="M3 8l4.5 4L12 5l4.500 7L21 8l-2 11H5z" />
+            </svg>
+            Diadem
+          </span>
+          <a href="#how"><span data-l="en">How to play</span><span data-l="vi">Cách chơi</span></a>
+          <a href="#support"><span data-l="en">Support</span><span data-l="vi">Hỗ trợ</span></a>
+          <button class="text" id="lang" type="button" hidden>
+            <span data-l="en" lang="vi">Tiếng Việt</span><span data-l="vi" lang="en">English</span>
+          </button>
+        </header>
+
+        <div class="wrap intro">
+          <div>
+            <h1>
+              <span data-l="en">Give every color its queen</span
+              ><span data-l="vi">Tìm chỗ cho mỗi màu một quân hậu</span>
+            </h1>
+            <p class="lead">
+              <span data-l="en"
+                >Every color is waiting for its queen, but queens refuse to share a row, share a column or stand side by
+                side. Rule out one cell at a time and you will see where each one belongs. No guessing, just
+                thinking.</span
+              ><span data-l="vi"
+                >Mỗi vùng màu đang chờ một nàng hậu, nhưng các nàng không chịu đứng chung hàng, chung cột hay sát cạnh
+                nhau. Loại dần từng ô, bạn sẽ thấy ai phải đứng ở đâu. Không cần đoán, chỉ cần nghĩ.</span
+              >
+            </p>
+            <!-- When the app is out, remove this line and the message, and turn the two buttons into store links. -->
+            <p class="status">
+              <span data-l="en">Coming soon to the App Store and Google Play</span>
+              <span data-l="vi">Sắp có trên App Store và Google Play</span>
+            </p>
+            <div class="stores">
+              <button type="button" data-store="App Store">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.040-2.040.027-3.910 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.090 1.013 1.454 2.208 3.090 3.792 3.039 1.520-.065 2.090-.987 3.935-.987 1.831 0 2.350.987 3.960.948 1.637-.026 2.676-1.480 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.220-4.857-.026-3.040 2.480-4.494 2.597-4.559-1.429-2.090-3.623-2.324-4.390-2.376-2-.156-3.675 1.090-4.610 1.090zM15.530 3.830c.843-1.012 1.400-2.427 1.245-3.830-1.207.052-2.662.805-3.532 1.818-.780.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
+                </svg>
+                App Store
+              </button>
+              <button type="button" data-store="Google Play">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#fbbc04"
+                    d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.490 1.490 0 0 1 0 2.594z" />
+                  <path
+                    fill="#4285f4"
+                    d="M1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.600l11.155-11.087L1.337.924z" />
+                  <path
+                    fill="#34a853"
+                    d="M13.544 10.989l3.258-3.238L3.450.195a1.466 1.466 0 0 0-.946-.179l11.040 10.973z" />
+                  <path
+                    fill="#ea4335"
+                    d="M13.544 13.056l-11 10.933c.298.036.612-.016.906-.183l13.324-7.540-3.230-3.210z" />
+                </svg>
+                Google Play
+              </button>
+            </div>
+            <p class="soon" id="soon" role="status"></p>
           </div>
-          <p class="soon" id="soon" role="status"></p>
-        </div>
-        <div>
-          <div class="board" id="board" role="group" aria-label="Diadem, level 1"></div>
-          <div class="board-foot">
-            <p id="state" role="status"></p>
-            <button class="text" id="clear" type="button" hidden>
-              <span data-l="en">Clear</span><span data-l="vi">Xóa hết</span>
-            </button>
+          <div class="play">
+            <div class="play-head">
+              <span><span data-l="en">Try level 1</span><span data-l="vi">Chơi thử màn 1</span></span>
+              <span>6×6</span>
+            </div>
+            <div class="board" id="board" role="group" aria-label="Diadem, level 1"></div>
+            <div class="board-foot">
+              <p id="state" role="status"></p>
+              <button class="text" id="clear" type="button" hidden>
+                <span data-l="en">Clear</span><span data-l="vi">Xóa hết</span>
+              </button>
+            </div>
+            <noscript><p>Turn on JavaScript to play this level here.</p></noscript>
           </div>
-          <noscript><p>Turn on JavaScript to play this level here.</p></noscript>
         </div>
       </div>
 
-      <section>
+      <section id="how">
         <div class="wrap">
           <h2><span data-l="en">How to play</span><span data-l="vi">Cách chơi</span></h2>
-          <ul class="cols three">
+          <p class="lead">
+            <span data-l="en"
+              >Your goal is to place all the queens, drawn as crowns, so that these four rules hold at once. A 6×6 board
+              needs 6 queens, a 10×10 board needs 10.</span
+            ><span data-l="vi"
+              >Mục tiêu là đặt đủ hậu (hình vương miện) lên bàn sao cho cả bốn luật dưới đây cùng đúng. Bàn 6×6 cần 6
+              hậu, bàn 10×10 cần 10 hậu.</span
+            >
+          </p>
+          <ul class="rules">
             <li>
-              <h3>
-                <span data-l="en">One queen each</span>
-                <span data-l="vi">Mỗi nơi một hậu</span>
-              </h3>
+              <div class="pair" data-rule="row" style="--tint: var(--r5)"></div>
+              <h3><span data-l="en">One queen in every row</span><span data-l="vi">Mỗi hàng đúng một hậu</span></h3>
               <p>
-                <span data-l="en">
-                  Every row, column and color region holds exactly one queen. The smallest region is a good place to
-                  start.
-                </span>
-                <span data-l="vi">
-                  Mỗi hàng, mỗi cột và mỗi vùng màu có đúng một hậu. Nên bắt đầu từ vùng nhỏ nhất.
-                </span>
+                <span data-l="en">Two queens can never share a row.</span
+                ><span data-l="vi">Hai hậu không được nằm chung một hàng.</span>
               </p>
             </li>
             <li>
-              <h3>
-                <span data-l="en">Queens never touch</span>
-                <span data-l="vi">Hai hậu không chạm nhau</span>
-              </h3>
+              <div class="pair" data-rule="col" style="--tint: var(--r1)"></div>
+              <h3><span data-l="en">One queen in every column</span><span data-l="vi">Mỗi cột đúng một hậu</span></h3>
               <p>
-                <span data-l="en">The 8 cells around a queen stay empty, including the diagonal ones.</span>
-                <span data-l="vi">8 ô quanh mỗi hậu phải để trống, kể cả các ô chéo.</span>
+                <span data-l="en">The same goes for columns, from top to bottom.</span
+                ><span data-l="vi">Cột dọc cũng vậy, tính từ trên xuống dưới.</span>
               </p>
             </li>
             <li>
-              <h3>
-                <span data-l="en">Tap to mark</span>
-                <span data-l="vi">Chạm để đánh dấu</span>
-              </h3>
+              <div class="pair" data-rule="color" style="--tint: var(--r3)"></div>
+              <h3><span data-l="en">One queen in every color</span><span data-l="vi">Mỗi màu đúng một hậu</span></h3>
               <p>
-                <span data-l="en">Tap once for an X where no queen can go. Tap again to place a queen.</span>
-                <span data-l="vi">Chạm một lần để đánh X ô không thể có hậu. Chạm lần nữa để đặt hậu.</span>
+                <span data-l="en">A color region can have any shape. It still holds just one queen.</span
+                ><span data-l="vi">Vùng màu có thể mang hình dạng bất kỳ, nhưng chỉ chứa một hậu.</span>
+              </p>
+            </li>
+            <li>
+              <div class="pair" data-rule="touch" style="--tint: var(--r2)"></div>
+              <h3><span data-l="en">Queens never touch</span><span data-l="vi">Hai hậu không chạm nhau</span></h3>
+              <p>
+                <span data-l="en"
+                  >The 8 cells around a queen stay empty, corners included. Further away on a diagonal is fine.</span
+                ><span data-l="vi"
+                  >8 ô quanh một hậu phải để trống, kể cả ô chéo góc. Nằm chéo nhưng cách xa thì được.</span
+                >
               </p>
             </li>
           </ul>
+
+          <div class="taps">
+            <h3><span data-l="en">Tap a cell to change it</span><span data-l="vi">Chạm vào ô để đánh dấu</span></h3>
+            <ol>
+              <li>
+                <span class="cell" data-mark="1"></span>
+                <span
+                  ><strong><span data-l="en">First tap: X</span><span data-l="vi">Chạm lần 1: dấu X</span></strong
+                  ><span data-l="en">No queen can go here.</span><span data-l="vi">Ô này không thể có hậu.</span></span
+                >
+              </li>
+              <li>
+                <span class="cell" data-mark="2"></span>
+                <span
+                  ><strong><span data-l="en">Second tap: queen</span><span data-l="vi">Chạm lần 2: hậu</span></strong
+                  ><span data-l="en">You are sure one goes here.</span
+                  ><span data-l="vi">Bạn chắc chắn hậu ở đây.</span></span
+                >
+              </li>
+              <li>
+                <span class="cell" data-mark="0"></span>
+                <span
+                  ><strong><span data-l="en">Third tap: empty</span><span data-l="vi">Chạm lần 3: ô trống</span></strong
+                  ><span data-l="en">Changed your mind? Start over.</span
+                  ><span data-l="vi">Đổi ý thì xóa đi làm lại.</span></span
+                >
+              </li>
+            </ol>
+            <p>
+              <span data-l="en"
+                >When you place a queen, the cells it rules out get an X by themselves. In the app you can also swipe to
+                mark several cells at once.</span
+              ><span data-l="vi"
+                >Khi bạn đặt một hậu, các ô bị loại sẽ tự có dấu X. Trong app, bạn còn có thể vuốt để đánh X nhiều ô một
+                lúc.</span
+              >
+            </p>
+          </div>
+
+          <div class="walk">
+            <div class="board" id="walk" role="img"></div>
+            <div>
+              <h2><span data-l="en">Solve one together</span><span data-l="vi">Cùng giải thử một bàn</span></h2>
+              <div class="say" aria-live="polite">
+                <h3 id="say-title"></h3>
+                <p id="say-text"></p>
+              </div>
+              <div class="steps" id="steps" aria-hidden="true"></div>
+              <div class="nav">
+                <button type="button" id="back"><span data-l="en">Back</span><span data-l="vi">Lùi lại</span></button>
+                <button type="button" id="next"></button>
+              </div>
+            </div>
+          </div>
         </div>
+      </section>
+
+      <section class="castle night">
+        <div class="wrap">
+          <h2><span data-l="en">A castle of 300 levels</span><span data-l="vi">Tòa lâu đài 300 màn</span></h2>
+          <p class="lead">
+            <span data-l="en"
+              >Six chapters, 50 levels each. The boards grow from 6×6 to 10×10 and the regions twist as you go deeper.
+              Each tower window shows the first level of its chapter.</span
+            ><span data-l="vi"
+              >Sáu chương, mỗi chương 50 màn. Càng vào sâu, bàn càng lớn dần từ 6×6 đến 10×10 và các vùng màu càng uốn
+              lượn. Ô cửa trên mỗi tháp là màn đầu tiên của chương đó.</span
+            >
+          </p>
+          <ol class="path" id="path">
+            <li>
+              <span>
+                <strong><span data-l="en">Courtyard</span><span data-l="vi">Sân Trong</span></strong>
+                6×6
+              </span>
+            </li>
+            <li>
+              <span>
+                <strong><span data-l="en">Gallery</span><span data-l="vi">Hành Lang</span></strong>
+                7×7
+              </span>
+            </li>
+            <li>
+              <span>
+                <strong><span data-l="en">Library</span><span data-l="vi">Thư Viện</span></strong>
+                8×8
+              </span>
+            </li>
+            <li>
+              <span>
+                <strong><span data-l="en">Watchtower</span><span data-l="vi">Tháp Canh</span></strong>
+                8×8
+              </span>
+            </li>
+            <li>
+              <span>
+                <strong><span data-l="en">Throne Room</span><span data-l="vi">Phòng Ngai</span></strong>
+                9×9
+              </span>
+            </li>
+            <li>
+              <span>
+                <strong><span data-l="en">Jade Hall</span><span data-l="vi">Điện Ngọc</span></strong>
+                10×10
+              </span>
+            </li>
+          </ol>
+        </div>
+        <div class="ground"></div>
       </section>
 
       <section>
         <div class="wrap">
           <h2>
-            <span data-l="en">300 levels, from 6×6 to 10×10</span>
-            <span data-l="vi">300 màn, từ 6×6 đến 10×10</span>
+            <span data-l="en">Made for a few quiet minutes</span><span data-l="vi">Dành cho vài phút thư thả</span>
           </h2>
-          <p>
-            <span data-l="en">
-              Six chapters of 50 levels each. The grids grow and the regions twist as you go. Here is the first level of
-              every chapter.
-            </span>
-            <span data-l="vi">
-              Sáu chương, mỗi chương 50 màn. Càng đi xa, lưới càng lớn và các vùng càng uốn lượn. Dưới đây là màn đầu
-              tiên của từng chương.
-            </span>
-          </p>
-          <ol class="path" id="path">
-            <li>
-              <span>
-                <strong><span data-l="en">Courtyard</span><span data-l="vi">Sân Trong</span></strong> 6×6
-              </span>
-            </li>
-            <li>
-              <span>
-                <strong><span data-l="en">Gallery</span><span data-l="vi">Hành Lang</span></strong> 7×7
-              </span>
-            </li>
-            <li>
-              <span>
-                <strong><span data-l="en">Library</span><span data-l="vi">Thư Viện</span></strong> 8×8
-              </span>
-            </li>
-            <li>
-              <span>
-                <strong><span data-l="en">Watchtower</span><span data-l="vi">Tháp Canh</span></strong> 8×8
-              </span>
-            </li>
-            <li>
-              <span>
-                <strong><span data-l="en">Throne Room</span><span data-l="vi">Phòng Ngai</span></strong> 9×9
-              </span>
-            </li>
-            <li>
-              <span>
-                <strong><span data-l="en">Jade Hall</span><span data-l="vi">Điện Ngọc</span></strong> 10×10
-              </span>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section>
-        <div class="wrap">
-          <h2><span data-l="en">Also in the app</span><span data-l="vi">Trong app còn có</span></h2>
-          <ul class="cols two">
-            <li>
-              <h3>
-                <span data-l="en">A new puzzle every day</span>
-                <span data-l="vi">Mỗi ngày một đề mới</span>
-              </h3>
+          <div class="features">
+            <div class="card" style="--tint: var(--r0)">
+              <div class="pic">
+                <ul class="week" id="week" aria-hidden="true"></ul>
+              </div>
+              <h3><span data-l="en">A new puzzle every day</span><span data-l="vi">Mỗi ngày một đề mới</span></h3>
               <p>
-                <span data-l="en">
-                  Keep your streak going and share your result. The shared grid never gives away the solution.
-                </span>
-                <span data-l="vi">
-                  Giữ chuỗi ngày chơi và chia sẻ kết quả. Lưới được chia sẻ không làm lộ lời giải.
-                </span>
+                <span data-l="en"
+                  >Solve it to keep your streak going, then share your result. The shared grid never gives away the
+                  solution.</span
+                ><span data-l="vi"
+                  >Giải xong để giữ chuỗi ngày chơi, rồi chia sẻ kết quả. Lưới được chia sẻ không làm lộ lời giải.</span
+                >
               </p>
-            </li>
-            <li>
-              <h3>
-                <span data-l="en">Hints that explain why</span>
-                <span data-l="vi">Gợi ý có giải thích</span>
-              </h3>
+            </div>
+            <div class="card" style="--tint: var(--r1)">
+              <div class="pic">
+                <div class="tip" aria-hidden="true">
+                  <div class="board" id="tip"></div>
+                  <span>
+                    <strong><span data-l="en">Hint</span><span data-l="vi">Gợi ý</span></strong>
+                    <span data-l="en"
+                      >The gold region fits inside row 5, so the rest of that row can be crossed out.</span
+                    ><span data-l="vi">Vùng vàng nằm trọn trong hàng 5, nên các ô còn lại của hàng này bị loại.</span>
+                  </span>
+                </div>
+              </div>
+              <h3><span data-l="en">Hints that explain why</span><span data-l="vi">Gợi ý có giải thích</span></h3>
               <p>
-                <span data-l="en">
-                  A hint shows the next step and the reasoning behind it, so you can spot it yourself next time. You get
-                  3 free hints a day.
-                </span>
-                <span data-l="vi">
-                  Gợi ý chỉ ra bước tiếp theo và lý do, để lần sau bạn tự nhận ra. Mỗi ngày có 3 gợi ý miễn phí.
-                </span>
+                <span data-l="en"
+                  >A hint shows the next step and the reasoning behind it, so you can spot it yourself next time. You
+                  get 3 free hints a day.</span
+                ><span data-l="vi"
+                  >Gợi ý chỉ ra bước tiếp theo và lý do, để lần sau bạn tự nhận ra. Mỗi ngày có 3 gợi ý miễn phí.</span
+                >
               </p>
-            </li>
-            <li>
+            </div>
+            <div class="card" style="--tint: var(--r5)">
               <h3><span data-l="en">Plays offline</span><span data-l="vi">Chơi không cần mạng</span></h3>
               <p>
-                <span data-l="en">
-                  All puzzles are on your phone and there is no account to create. Only ads and purchases need a
-                  connection.
-                </span>
-                <span data-l="vi">
-                  Mọi câu đố đều có sẵn trên máy và không cần tạo tài khoản. Chỉ quảng cáo và mua hàng mới cần mạng.
-                </span>
+                <span data-l="en"
+                  >All puzzles are on your phone and there is no account to create. Only ads and purchases need a
+                  connection.</span
+                ><span data-l="vi"
+                  >Mọi câu đố đều có sẵn trên máy và không cần tạo tài khoản. Chỉ quảng cáo và mua hàng mới cần
+                  mạng.</span
+                >
               </p>
-            </li>
-            <li>
+            </div>
+            <div class="card" style="--tint: var(--r3)">
               <h3>
-                <span data-l="en">Free, with ads kept off the board</span>
-                <span data-l="vi">Miễn phí, không chen quảng cáo khi đang giải</span>
+                <span data-l="en">Free, with ads kept off the board</span
+                ><span data-l="vi">Miễn phí, không chen quảng cáo khi đang giải</span>
               </h3>
               <p>
-                <span data-l="en">
-                  No ad interrupts you while you are solving. Remove Ads is a one-time purchase that turns off banners
-                  and full-screen ads.
-                </span>
-                <span data-l="vi">
-                  Không có quảng cáo nào tự hiện khi bạn đang giải. Gói “Xóa quảng cáo” mua một lần, tắt banner và quảng
-                  cáo toàn màn hình.
-                </span>
+                <span data-l="en"
+                  >No ad interrupts you while you are solving. Remove Ads is a one-time purchase that turns off banners
+                  and full-screen ads.</span
+                ><span data-l="vi"
+                  >Không có quảng cáo nào tự hiện khi bạn đang giải. Gói “Xóa quảng cáo” mua một lần, tắt banner và
+                  quảng cáo toàn màn hình.</span
+                >
               </p>
-            </li>
-          </ul>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section id="support">
+      <section id="support" class="help">
         <div class="wrap support">
           <div>
             <h2><span data-l="en">Support</span><span data-l="vi">Hỗ trợ</span></h2>
@@ -684,7 +1078,8 @@
               <p>
                 <span data-l="en">
                   Apple and Google handle refunds. Ask at
-                  <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a> for the App Store, or follow
+                  <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>
+                  for the App Store, or follow
                   <a href="https://support.google.com/googleplay/answer/2479637">Google Play’s refund steps</a>.
                 </span>
                 <span data-l="vi">
@@ -755,9 +1150,9 @@
       </section>
     </main>
 
-    <footer>
+    <footer class="night">
       <div class="wrap">
-        <span class="muted">© 2026 <span data-fill="publisher">Nguyen Van Hung</span></span>
+        <span>© 2026 <span data-fill="publisher">Nguyen Van Hung</span></span>
         <a data-l="en" href="privacy.html?lang=en">Privacy Policy</a>
         <a data-l="en" href="terms.html?lang=en">Terms of Use</a>
         <a data-l="vi" href="privacy.html?lang=vi">Chính sách quyền riêng tư</a>
@@ -785,6 +1180,8 @@
             `Diadem is not on ${store === 'App Store' ? 'the App Store' : store} yet. It is coming soon.`,
           cell: (row, col, region, mark) => `Row ${row}, column ${col}, region ${region}, ${mark}`,
           marks: ['empty', 'X', 'queen'],
+          next: 'Next step',
+          again: 'Start again',
         },
         vi: {
           title: 'Diadem: trò chơi giải đố logic với quân hậu',
@@ -794,14 +1191,42 @@
           soon: (store) => `Diadem chưa có trên ${store}. App sẽ sớm ra mắt.`,
           cell: (row, col, region, mark) => `Hàng ${row}, cột ${col}, vùng ${region}, ${mark}`,
           marks: ['trống', 'dấu X', 'hậu'],
+          next: 'Bước tiếp theo',
+          again: 'Xem lại từ đầu',
         },
       };
       const CROWN =
-        '<svg class="q" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
+        '<svg class="q" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
       const CROSS = '<svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>';
       const EMPTY = 0;
       const X = 1;
       const QUEEN = 2;
+      const DRAWN = ['', CROSS, CROWN];
+
+      /** Colors a cell and draws the thick line where two regions meet. */
+      function paint(cell, regions, i) {
+        const n = Math.sqrt(regions.length);
+        const lastColumn = i % n === n - 1;
+        const lastRow = i >= n * (n - 1);
+        cell.classList.add('cell');
+        cell.style.background = `var(--r${regions[i]})`;
+        cell.classList.toggle('last-c', lastColumn);
+        cell.classList.toggle('last-r', lastRow);
+        cell.classList.toggle('edge-r', !lastColumn && regions[i] !== regions[i + 1]);
+        cell.classList.toggle('edge-b', !lastRow && regions[i] !== regions[i + n]);
+      }
+
+      /** Fills an element with a board nobody can tap. */
+      function drawBoard(element, regions) {
+        element.style.setProperty('--n', Math.sqrt(regions.length));
+        const cells = [...regions].map((_, i) => {
+          const cell = document.createElement('span');
+          paint(cell, regions, i);
+          return cell;
+        });
+        element.append(...cells);
+        return cells;
+      }
 
       const SIZE = 6;
       const regions = LEVELS[0];
@@ -825,16 +1250,14 @@
       const cells = marks.map((_, i) => {
         const cell = document.createElement('button');
         cell.type = 'button';
-        cell.className = 'cell';
-        cell.style.background = `var(--r${regions[i]})`;
+        paint(cell, regions, i);
         cell.style.setProperty('--row', rowOf(i));
-        cell.classList.toggle('edge-r', colOf(i) < SIZE - 1 && regions[i] !== regions[i + 1]);
-        cell.classList.toggle('edge-b', rowOf(i) < SIZE - 1 && regions[i] !== regions[i + SIZE]);
         cell.tabIndex = i === 0 ? 0 : -1;
         cell.addEventListener('click', () => tap(i));
         cell.addEventListener('keydown', (event) => moveFocus(event, i));
         return cell;
       });
+      board.style.setProperty('--n', SIZE);
       board.append(...cells);
 
       function tap(i) {
@@ -882,7 +1305,7 @@
         const bad = queens.filter((a) => queens.some((b) => clash(a, b)));
         const solved = queens.length === SIZE && bad.length === 0;
         cells.forEach((cell, i) => {
-          cell.innerHTML = ['', CROSS, CROWN][marks[i]];
+          cell.innerHTML = DRAWN[marks[i]];
           cell.classList.toggle('bad', bad.includes(i));
           cell.setAttribute(
             'aria-label',
@@ -902,19 +1325,214 @@
         cells.find((cell) => cell.tabIndex === 0).focus();
       });
 
-      // Chapter previews share one cell size, so a bigger grid is drawn bigger.
+      // Rules: a right and a wrong 4×4 example. "." is plain; the rest is tinted: "-" empty, x, q queen, b clashing queen.
+      const RULES = {
+        row: ['....xqxx........', '....b--b........'],
+        col: ['.x...x...q...x..', '.b...-...-...b..'],
+        color: ['..xx.xq..x......', '..-b.--..b......'],
+        touch: ['xxx.xqx.xxx....q', '.....b....b.....'],
+      };
+      const RULE_CAPTIONS = [
+        ['Right', 'Đúng'],
+        ['Wrong', 'Sai'],
+      ];
+      for (const pair of document.querySelectorAll('[data-rule]')) {
+        pair.innerHTML = RULES[pair.dataset.rule]
+          .map((layout, k) => {
+            const squares = [...layout]
+              .map((c, i) => {
+                const classes = ['cell'];
+                if (c !== '.') classes.push('on');
+                if (c === 'b') classes.push('bad');
+                if (i % 4 === 3) classes.push('last-c');
+                if (i > 11) classes.push('last-r');
+                return `<span class="${classes.join(' ')}">${c === 'x' ? CROSS : c === 'q' || c === 'b' ? CROWN : ''}</span>`;
+              })
+              .join('');
+            const [en, vi] = RULE_CAPTIONS[k];
+            return `<figure><div class="board" style="--n:4" aria-hidden="true">${squares}</div><figcaption><span data-l="en">${en}</span><span data-l="vi">${vi}</span></figcaption></figure>`;
+          })
+          .join('');
+      }
+      for (const cell of document.querySelectorAll('[data-mark]')) cell.innerHTML = DRAWN[cell.dataset.mark];
+
+      // The walkthrough. Each step places a queen or crosses cells out; `look` is what the text talks about.
+      const WALK = '1100011000112221222344433';
+      const STEPS = [
+        {
+          look: [],
+          en: [
+            'Five colors, five queens',
+            'This board is 5×5, so each row, each column and each color gets one queen. Start with the small regions: they have the fewest places to check.',
+          ],
+          vi: [
+            'Năm màu, năm hậu',
+            'Bàn này cỡ 5×5, nên mỗi hàng, mỗi cột và mỗi màu có một hậu. Hãy bắt đầu từ các vùng nhỏ, vì có ít ô phải xét nhất.',
+          ],
+        },
+        {
+          look: [20, 21, 22],
+          cross: [23, 24],
+          en: [
+            'Gold fills part of row 5',
+            'All three gold cells are in the bottom row, so that row’s queen must be one of them. The two pink cells beside them are out: mark them X.',
+          ],
+          vi: [
+            'Vùng vàng nằm trọn ở hàng 5',
+            'Cả ba ô vàng đều ở hàng dưới cùng, nên hậu của hàng này chắc chắn là một trong ba ô đó. Hai ô hồng bên cạnh bị loại: đánh dấu X.',
+          ],
+        },
+        {
+          look: [19],
+          queen: 19,
+          en: [
+            'Pink has one cell left',
+            'Its queen has to go there. That queen rules out the rest of its row, its column and the cells around it.',
+          ],
+          vi: [
+            'Vùng hồng chỉ còn một ô',
+            'Hậu của vùng hồng phải ở đó. Hậu này loại luôn các ô còn lại cùng hàng, cùng cột và các ô xung quanh nó.',
+          ],
+        },
+        {
+          look: [12],
+          queen: 12,
+          en: [
+            'Now orange has one cell left',
+            'The X marks have closed every other orange cell. Place the queen in the middle of the board.',
+          ],
+          vi: ['Đến lượt vùng cam còn một ô', 'Các dấu X đã loại hết những ô cam khác. Đặt hậu vào ô giữa bàn.'],
+        },
+        {
+          look: [3],
+          queen: 3,
+          en: ['Violet comes next', 'Only one violet cell is still open, in the top row.'],
+          vi: ['Tiếp theo là vùng tím', 'Vùng tím chỉ còn đúng một ô trống, ở hàng trên cùng.'],
+        },
+        {
+          look: [5],
+          queen: 5,
+          en: ['Then green', 'The same reasoning again: one open green cell, in the second row.'],
+          vi: ['Rồi đến vùng xanh', 'Vẫn cách nghĩ đó: vùng xanh còn một ô trống ở hàng thứ hai.'],
+        },
+        {
+          look: [21],
+          queen: 21,
+          en: [
+            'Gold closes the board',
+            'Five queens, one in every row, column and color, and none of them touch. Solved without a single guess.',
+          ],
+          vi: [
+            'Vùng vàng khép lại bàn chơi',
+            'Năm hậu, mỗi hàng, mỗi cột, mỗi màu một hậu và không hậu nào chạm nhau. Giải xong mà không cần đoán lần nào.',
+          ],
+        },
+      ];
+      const walk = document.getElementById('walk');
+      const walkCells = drawBoard(walk, WALK);
+      const next = document.getElementById('next');
+      const back = document.getElementById('back');
+      const dots = document.getElementById('steps');
+      dots.innerHTML = '<i></i>'.repeat(STEPS.length);
+      let step = 0;
+
+      const ruledOut = (a, b) =>
+        Math.floor(a / 5) === Math.floor(b / 5) ||
+        a % 5 === b % 5 ||
+        WALK[a] === WALK[b] ||
+        (Math.abs(Math.floor(a / 5) - Math.floor(b / 5)) <= 1 && Math.abs((a % 5) - (b % 5)) <= 1);
+
+      /** The marks after a step, replayed from an empty board. */
+      function marksAt(last) {
+        const result = new Array(WALK.length).fill(EMPTY);
+        for (const { cross = [], queen } of STEPS.slice(0, last + 1)) {
+          for (const i of cross) result[i] = X;
+          if (queen === undefined) continue;
+          result.forEach((mark, i) => {
+            if (mark === EMPTY && ruledOut(queen, i)) result[i] = X;
+          });
+          result[queen] = QUEEN;
+        }
+        return result;
+      }
+
+      function renderWalk() {
+        const now = marksAt(step);
+        const before = marksAt(step - 1);
+        const [title, text] = STEPS[step][root.lang];
+        const last = step === STEPS.length - 1;
+        walkCells.forEach((cell, i) => {
+          cell.innerHTML = DRAWN[now[i]];
+          cell.classList.toggle('fresh', now[i] !== before[i]);
+          cell.classList.toggle('look', STEPS[step].look.includes(i));
+        });
+        [...dots.children].forEach((dot, i) => dot.classList.toggle('done', i <= step));
+        document.getElementById('say-title').textContent = title;
+        document.getElementById('say-text').textContent = text;
+        walk.setAttribute('aria-label', title);
+        back.disabled = step === 0;
+        next.textContent = TEXT[root.lang][last ? 'again' : 'next'];
+      }
+      next.addEventListener('click', () => {
+        step = (step + 1) % STEPS.length;
+        renderWalk();
+      });
+      back.addEventListener('click', () => {
+        step -= 1;
+        renderWalk();
+        if (step === 0) next.focus();
+      });
+
+      // The board on the hint card: the first step of the same puzzle.
+      drawBoard(document.getElementById('tip'), WALK).forEach((cell, i) => {
+        cell.innerHTML = DRAWN[marksAt(1)[i]];
+      });
+
+      // Six days of a streak, and today.
+      document.getElementById('week').innerHTML = [
+        ['Mon', 'T2'],
+        ['Tue', 'T3'],
+        ['Wed', 'T4'],
+        ['Thu', 'T5'],
+        ['Fri', 'T6'],
+        ['Sat', 'T7'],
+        ['Sun', 'CN'],
+      ]
+        .map(([en, vi]) => `<li><span data-l="en">${en}</span><span data-l="vi">${vi}</span><b>${CROWN}</b></li>`)
+        .join('');
+
+      // One tower per chapter. The window is the chapter's first level; later towers are taller and wider.
+      const ROOFS = [5, 1, 4, 2, 3, 8];
       [...document.querySelectorAll('#path li')].forEach((item, chapter) => {
         const level = LEVELS[chapter];
         const n = Math.sqrt(level.length);
+        const width = 70 + chapter * 5;
+        const left = (100 - width) / 2;
+        const body = 96 + chapter * 20;
+        const height = 62 + body;
+        const pane = width - 20;
         const squares = [...level]
+          .map((region, i) => {
+            const size = pane / n;
+            return `<rect x="${left + 10 + (i % n) * size}" y="${78 + Math.floor(i / n) * size}" width="${size + 0.3}" height="${size + 0.3}" style="fill:var(--r${region})"/>`;
+          })
+          .join('');
+        const teeth = [0, 1, 2, 3]
           .map(
-            (region, i) =>
-              `<rect x="${i % n}" y="${Math.floor(i / n)}" width="1.02" height="1.02" style="fill:var(--r${region})"/>`,
+            (k) =>
+              `<rect x="${left - 3 + (k * (width + 6 - width / 6)) / 3}" y="54" width="${width / 6}" height="10"/>`,
           )
           .join('');
         item.insertAdjacentHTML(
           'afterbegin',
-          `<svg viewBox="0 0 ${n} ${n}" style="width:${n * 10}%" aria-hidden="true">${squares}</svg>`,
+          `<svg viewBox="0 0 100 ${height}" aria-hidden="true">
+            <path style="fill:var(--r${ROOFS[chapter]})" d="M50 4L${100 - left - 6} 56H${left + 6}z"/>
+            <path fill="#140f38" opacity=".22" d="M50 4L${100 - left - 6} 56H50z"/>
+            <g fill="#5244ad">${teeth}<rect x="${left - 3}" y="61" width="${width + 6}" height="9"/></g>
+            <rect x="${left}" y="69" width="${width}" height="${body}" fill="#43389a"/>
+            <rect x="${50 + width / 4}" y="69" width="${width / 4}" height="${body}" fill="#372d84"/>
+            <rect x="${left + 7}" y="75" width="${pane + 6}" height="${pane + 6}" rx="3" fill="#140f38"/>${squares}
+          </svg>`,
         );
       });
 
@@ -934,6 +1552,7 @@
         root.lang = lang;
         document.title = TEXT[lang].title;
         render();
+        renderWalk();
         showSoon();
       }
 

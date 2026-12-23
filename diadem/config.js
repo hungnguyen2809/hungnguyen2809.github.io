@@ -4,7 +4,7 @@ const SITE = {
   email: 'hungnguyen.dev99@gmail.com',
   address: 'Cau Giay, Ha Noi, Vietnam',
   // Date of the last change to the legal pages, as YYYY-MM-DD. Each language writes it in its own way.
-  updated: '2026-12-22',
+  updated: '2026-12-23',
 };
 
 // No need to edit below. Fills every element marked data-fill="<name>". The text already in the pages is only a
